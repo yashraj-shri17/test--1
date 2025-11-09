@@ -1,0 +1,47 @@
+name: Matrix Build with Artifacts
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Matrix Build (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [14, 16, 18]   # Three variants → three parallel jobs
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: matrix-08f56e5
+        run: echo "Matrix ID step running for Node.js ${{ matrix.node-version }}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Show node version
+        run: node --version || echo "Node not installed"
+
+      - name: Generate build artifact
+        run: |
+          ART_FILE="build-08f56e5-v${{ matrix.node-version }}.txt"
+          echo "Build artifact for Node ${{ matrix.node-version }}" > $ART_FILE
+          echo "Generated at: $(date --utc)" >> $ART_FILE
+          echo "Repository: $GITHUB_REPOSITORY" >> $ART_FILE
+          echo "Matrix Job: ${{ matrix.node-version }}" >> $ART_FILE
+          cat $ART_FILE
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-08f56e5-v${{ matrix.node-version }}
+          path: build-08f56e5-v${{ matrix.node-version }}.txt
